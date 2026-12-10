@@ -2,7 +2,7 @@
 # 1回だけビルドして cedix-rtsp-receiver-builder:v1.0.0 として保存
 # checkov:skip=CKV_DOCKER_2:Build-only container - produces artifacts then exits
 # checkov:skip=CKV_DOCKER_3:Build-only container - runs as root for package installation
-FROM debian:12-slim
+FROM debian:13-slim
 
 WORKDIR /app
 
