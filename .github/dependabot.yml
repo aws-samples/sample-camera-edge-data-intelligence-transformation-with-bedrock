@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: MIT-0
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /frontend/web_app
+      - /infrastructure/cdk
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: pip
+    directories:
+      - /backend/analytics/docker/ingestion
+      - /backend/api_gateway
+      - /backend/collector/docker/hlsrec
+      - /backend/collector/docker/hlsyolo
+      - /backend/collector/docker/s3rec
+      - /backend/collector/docker/s3yolo
+      - /backend/detector/docker/bedrock
+      - /backend/test_movie/docker
+      - /infrastructure/testdata
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      pip-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directories:
+      - /backend/analytics/docker/ingestion
+      - /backend/api_gateway
+      - /backend/camera_management/docker/rtmp_server
+      - /backend/camera_management/docker/rtsp_reciver
+      - /backend/collector/docker/hlsrec
+      - /backend/collector/docker/hlsyolo
+      - /backend/collector/docker/s3rec
+      - /backend/collector/docker/s3yolo
+      - /backend/detector/docker/bedrock
+      - /backend/test_movie/docker
+      - /frontend/web_app
+      - /infrastructure/testdata
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      docker:
+        patterns: ['*']
