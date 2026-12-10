@@ -1,5 +1,5 @@
 # checkov:skip=CKV_DOCKER_2:Lambda container - HEALTHCHECK is not applicable for serverless functions
-FROM public.ecr.aws/lambda/python:3.11
+FROM public.ecr.aws/lambda/python:3.15
 
 # 作業ディレクトリの設定
 WORKDIR ${LAMBDA_TASK_ROOT}

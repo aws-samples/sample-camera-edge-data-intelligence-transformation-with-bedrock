@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.13-slim
 
 # 必要なパッケージのインストール（FFmpeg + OpenCV用ライブラリ + procps）
 RUN apt-get update && apt-get install -y \
