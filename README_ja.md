@@ -348,6 +348,14 @@ CEDIX/
 
 本リポジトリをCloneし、ルートディレクトリに移動していることを前提とします。
 
+AWSアカウントでAmazon ECSを一度も使ったことがない場合は、先にECSのサービスリンクロールを作成してください。無い場合、foundationスタックの初回デプロイがECSクラスターの作成で失敗します。ロールが既にある場合は不要です。
+
+```bash
+aws iam create-service-linked-role --aws-service-name ecs.amazonaws.com
+```
+
+（ロールが既にある場合、このコマンドはエラーを返します。無視して構いません。）
+
 #### ステップ1: YOLOv9設定ファイルのセットアップ
 
 YOLOv9 MITの設定ファイルをダウンロードします。
