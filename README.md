@@ -348,6 +348,14 @@ CEDIX/
 
 Assumes you have cloned this repository and are in the root directory.
 
+If your AWS account has never used Amazon ECS, create the ECS service-linked role first. Without it, the first deployment of the foundation stack fails when creating the ECS cluster. You can skip this if the role already exists.
+
+```bash
+aws iam create-service-linked-role --aws-service-name ecs.amazonaws.com
+```
+
+(If the role already exists, this command returns an error. You can ignore it.)
+
 #### Step 1: YOLOv9 Configuration File Setup
 
 Download YOLOv9 MIT configuration files.
