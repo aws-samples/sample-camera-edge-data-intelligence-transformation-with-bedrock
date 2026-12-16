@@ -316,7 +316,11 @@ def on_event(event, context):
         sid: 'allowWriteToCollection',
         effect: iam.Effect.ALLOW,
         actions: ['aoss:APIAccessAll', 'aoss:BatchGetCollection'],
-        resources: [this.opensearchCollection.attrArn],
+        // attrArn would create a circular dependency (policy -> collection -> data access policy -> role); scope by collection name instead
+        resources: [`arn:aws:aoss:${this.region}:${this.account}:collection/*`],
+        conditions: {
+          StringEquals: { 'aoss:collection': `${props.stackPrefix}-collection` },
+        },
       })
     );
     // shortcut: aoss のセキュリティポリシー操作はリソースレベルの指定に未対応のため Resource は '*'。
