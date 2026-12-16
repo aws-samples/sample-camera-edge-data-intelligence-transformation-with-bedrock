@@ -179,10 +179,9 @@ def on_event(event, context):
     const opensearchIngestionRole = new iam.Role(this, 'OpenSearchIngestionRole', {
       roleName: `${props.stackPrefix}_OSIP_Role`,
       assumedBy: new iam.ServicePrincipal('osis-pipelines.amazonaws.com'),
-      managedPolicies: [iam.ManagedPolicy.fromAwsManagedPolicyName('AdministratorAccess')],
     });
 
-    // OpenSearch Ingestion Role に詳細なポリシーを追加
+    // OpenSearch Ingestion Role に必要な権限だけを追加（管理ポリシーは付けない）
     opensearchIngestionRole.addToPolicy(
       new iam.PolicyStatement({
         sid: 'allowRunExportJob',
@@ -224,23 +223,6 @@ def on_event(event, context):
         effect: iam.Effect.ALLOW,
         actions: ['s3:GetObject', 's3:AbortMultipartUpload', 's3:PutObject', 's3:PutObjectAcl'],
         resources: [`${foundation.zeroETLBucket.bucketArn}/*`],
-      })
-    );
-
-    opensearchIngestionRole.addToPolicy(
-      new iam.PolicyStatement({
-        effect: iam.Effect.ALLOW,
-        actions: [
-          'aoss:CreateSecurityPolicy',
-          'aoss:UpdateSecurityPolicy',
-          'aoss:BatchGetCollection',
-          'aoss:APIAccessAll',
-          'aoss:GetSecurityPolicy',
-        ],
-        resources: [
-          `arn:aws:aoss:${this.region}:${this.account}:collection/*`,
-          `arn:aws:aoss:${this.region}:${this.account}:securitypolicy/*/*`,
-        ],
       })
     );
 
@@ -327,6 +309,29 @@ def on_event(event, context):
       description: 'OpenSearch collection for camera data',
       standbyReplicas: 'DISABLED',
     });
+
+    // OpenSearch Ingestion Role: OpenSearch Serverless 側の権限（このコレクションに限定）
+    opensearchIngestionRole.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'allowWriteToCollection',
+        effect: iam.Effect.ALLOW,
+        actions: ['aoss:APIAccessAll', 'aoss:BatchGetCollection'],
+        resources: [this.opensearchCollection.attrArn],
+      })
+    );
+    // shortcut: aoss のセキュリティポリシー操作はリソースレベルの指定に未対応のため Resource は '*'。
+    // 代わりに条件キー aoss:collection で、このコレクションに関する操作だけに限定している。
+    opensearchIngestionRole.addToPolicy(
+      new iam.PolicyStatement({
+        sid: 'allowManageNetworkPolicyForCollection',
+        effect: iam.Effect.ALLOW,
+        actions: ['aoss:CreateSecurityPolicy', 'aoss:GetSecurityPolicy', 'aoss:UpdateSecurityPolicy'],
+        resources: ['*'],
+        conditions: {
+          StringEquals: { 'aoss:collection': `${props.stackPrefix}-collection` },
+        },
+      })
+    );
 
     this.opensearchCollection.node.addDependency(opensearchDataAccessPolicy);
     this.opensearchCollection.node.addDependency(opensearchNetworkPolicy);
