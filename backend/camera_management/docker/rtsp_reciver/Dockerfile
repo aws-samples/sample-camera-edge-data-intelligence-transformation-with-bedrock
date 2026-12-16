@@ -4,7 +4,7 @@
 # ========================================
 # Builder Stage - KVS Producer SDKビルド
 # ========================================
-FROM debian:12-slim AS builder
+FROM debian:13-slim AS builder
 
 WORKDIR /app
 
@@ -39,7 +39,7 @@ RUN echo "✅ KVS Producer SDK C++ v3.3.0 ビルド完了"
 # ========================================
 # Runtime Stage - 実行環境
 # ========================================
-FROM debian:12-slim
+FROM debian:13-slim
 
 WORKDIR /app
 

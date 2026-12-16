@@ -1,6 +1,6 @@
 # CDK bundling用のシンプルなDockerfile (Vite)
 # checkov:skip=CKV_DOCKER_2:Build-only container - exits after build, no long-running process
-FROM node:22-alpine
+FROM node:25-alpine
 WORKDIR /app
 
 # キャッシュ無効化用（CDKから渡される）

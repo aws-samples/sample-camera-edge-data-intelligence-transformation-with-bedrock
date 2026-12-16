@@ -7,7 +7,7 @@
 ARG KVS_BASE_IMAGE
 
 # Stage 1: Build Go application
-FROM golang:1.24-bookworm AS go-builder
+FROM golang:1.25-bookworm AS go-builder
 
 # Use direct for faster downloads
 ENV GOPROXY=direct

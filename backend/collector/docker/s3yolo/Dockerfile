@@ -1,7 +1,7 @@
 # Stage 1: Build dependencies on Lambda Python 3.12 (glibc 2.34)
 # checkov:skip=CKV_DOCKER_2:Builder stage - intermediate image
 # Python 3.12 Lambda image has glibc 2.34, so manylinux_2_28 wheels work
-FROM public.ecr.aws/lambda/python:3.12 AS builder
+FROM public.ecr.aws/lambda/python:3.15 AS builder
 
 # Install git for cloning YOLO (same approach as hlsyolo)
 RUN dnf install -y git && dnf clean all
@@ -21,7 +21,7 @@ RUN git clone https://github.com/WongKinYiu/YOLO.git /tmp/yolo && \
 
 # Stage 2: Lambda runtime
 # checkov:skip=CKV_DOCKER_2:Lambda container - HEALTHCHECK is not applicable for serverless functions
-FROM public.ecr.aws/lambda/python:3.12
+FROM public.ecr.aws/lambda/python:3.15
 
 # Set working directory
 WORKDIR ${LAMBDA_TASK_ROOT}

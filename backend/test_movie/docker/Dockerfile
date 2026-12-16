@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:25.10
 
 # 環境変数設定（非対話モード）
 ENV DEBIAN_FRONTEND=noninteractive
