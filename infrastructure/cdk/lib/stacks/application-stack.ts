@@ -265,7 +265,11 @@ def on_event(event, context):
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: ['aoss:APIAccessAll'],
+        // attrArn would create a circular dependency (policy -> collection -> data access policy -> role); scope by collection name instead
         resources: [`arn:aws:aoss:${this.region}:${this.account}:collection/*`],
+        conditions: {
+          StringEquals: { 'aoss:collection': `${props.stackPrefix}-collection` },
+        },
       })
     );
 
