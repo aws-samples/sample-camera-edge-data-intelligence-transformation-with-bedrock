@@ -18,6 +18,6 @@ opensearch-py>=2.8.0
 uvicorn>=0.34.0
 
 # Security (Grype対応)
-starlette>=0.50.0
+starlette>=1.10.0
 cryptography>=44.0.0
 urllib3>=2.6.3
