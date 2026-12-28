@@ -1,6 +1,7 @@
 from fastapi import Depends, HTTPException, status, Request, Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWTError
+import jwt
+from jwt import PyJWK, PyJWTError
 import json
 import os
 import time
@@ -193,18 +194,20 @@ async def verify_jwt_token(request: Request) -> Optional[Dict]:
                         key = _find_key_by_kid(jwks, kid)
 
                 if key:
+                    # JWK(dict) -> 公開鍵オブジェクト。algorithmsはRS256のみ許可（alg すり替え対策）
+                    # verify_iat=False: python-jose は iat の未来時刻を検証しなかったため同じ挙動にそろえる
                     claims = jwt.decode(
                         token,
-                        key,
+                        PyJWK(key).key,
                         algorithms=["RS256"],
-                        options={"verify_aud": False}
+                        options={"verify_aud": False, "verify_iat": False}
                     )
                     logger.info("JWT verified with signature")
                     return claims
                 else:
                     logger.error(f"Key not found even after cache refresh for kid: {kid}")
                     return None
-            except JWTError as e:
+            except PyJWTError as e:
                 logger.error(f"JWT signature verification failed: {e}")
                 return None
         else:
@@ -212,7 +215,7 @@ async def verify_jwt_token(request: Request) -> Optional[Dict]:
             logger.error("JWKs not available - COGNITO_USER_POOL_ID or AWS_REGION may be missing")
             return None
 
-    except JWTError as e:
+    except PyJWTError as e:
         logger.error(f"JWT verification error: {e}")
     except Exception as e:
         logger.error(f"Token decode error: {e}")
