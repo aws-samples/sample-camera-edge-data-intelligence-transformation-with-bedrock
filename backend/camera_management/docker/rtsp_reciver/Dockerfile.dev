@@ -4,7 +4,7 @@
 ARG BUILDER_TAG=cedix-rtsp-receiver-builder:v1.0.0
 FROM ${BUILDER_TAG} AS builder
 
-FROM debian:12-slim
+FROM debian:13-slim
 
 WORKDIR /app
 
